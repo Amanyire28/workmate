@@ -57,9 +57,14 @@
             class="wm-feed-post px-4 py-4 lg:p-6 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start lg:sticky lg:top-[calc(var(--wm-header-h)+24px)]"
             aria-label="Hire this provider"
           >
-            <!-- Phones: the price and availability stay in view; the explanations fold away (always open on large screens) -->
-            <div class="flex items-start justify-between gap-3">
-              <dl class="flex min-w-0 flex-1 flex-wrap gap-x-8 gap-y-2 lg:flex-col lg:gap-3">
+            <!-- Phones: the starting price and availability are folded until the visitor asks (always shown on large screens); the buttons below stay in view -->
+            <button type="button" class="flex min-h-11 w-full items-center justify-between gap-3 text-left text-[15px] font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+              :aria-expanded="hireOpen ? 'true' : 'false'" aria-controls="hire-details" @click="hireOpen = !hireOpen">
+              <span>{{ provider.priceFrom ? 'Starting price & availability' : 'Availability' }}</span>
+              <i :class="['bi text-[15px] text-muted', hireOpen ? 'bi-chevron-up' : 'bi-chevron-down']" aria-hidden="true"></i>
+            </button>
+            <div id="hire-details" class="flex flex-col gap-3" :class="hireOpen ? 'mt-2' : 'max-lg:hidden'">
+              <dl class="flex flex-col gap-3">
                 <div v-if="provider.priceFrom">
                   <dt class="wm-meta">Starting price</dt>
                   <dd class="text-lg font-semibold text-ink">
@@ -74,16 +79,12 @@
                   </dd>
                 </div>
               </dl>
-              <button type="button" class="wm-icon-btn -mr-2 -mt-1 shrink-0 text-muted lg:hidden" :aria-expanded="hireOpen ? 'true' : 'false'" aria-controls="hire-details"
-                :aria-label="hireOpen ? 'Hide availability and safety details' : 'Show availability and safety details'" @click="hireOpen = !hireOpen">
-                <i :class="['bi text-[16px]', hireOpen ? 'bi-chevron-up' : 'bi-chevron-down']" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div id="hire-details" class="mt-3 flex flex-col gap-1.5" :class="hireOpen ? '' : 'max-lg:hidden'">
-              <!-- What that means for the customer, in one line -->
-              <span v-if="provider.workStatus === 'busy'" class="text-[13px] text-[#475569]">Currently working on another assignment. You can still book this provider for a later date.</span>
-              <span v-else-if="workInfo" class="text-[13px] text-[#475569]">{{ workInfo.text }}</span>
-              <span v-if="provider.availability" class="text-sm text-ink">{{ provider.availability }}</span>
+              <div class="flex flex-col gap-1.5">
+                <!-- What that means for the customer, in one line -->
+                <span v-if="provider.workStatus === 'busy'" class="text-[13px] text-[#475569]">Currently working on another assignment. You can still book this provider for a later date.</span>
+                <span v-else-if="workInfo" class="text-[13px] text-[#475569]">{{ workInfo.text }}</span>
+                <span v-if="provider.availability" class="text-sm text-ink">{{ provider.availability }}</span>
+              </div>
             </div>
 
             <!-- Your own profile: how customers see it, with your tools instead of theirs -->
