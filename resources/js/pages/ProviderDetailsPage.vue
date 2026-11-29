@@ -44,13 +44,13 @@
               <AvailabilityBadge :provider="provider" show-detail />
               <PresenceLabel :presence="provider.presence" />
             </div>
-            <!-- Phones: the two ways to reach them sit here, small and stacked (large screens keep them in the side card) -->
-            <div v-if="!isOwn" class="mt-2 flex w-full flex-col gap-2 sm:w-[260px] lg:hidden">
-              <span v-if="provider.workStatus === 'paused'" class="wm-btn wm-btn-primary !min-h-11 !text-[14.5px] w-full opacity-50 pointer-events-none" aria-disabled="true">Bookings paused</span>
-              <router-link v-else :to="`/provider/${provider.id}/request`" class="wm-btn wm-btn-primary !min-h-11 !text-[14.5px] w-full">
+            <!-- Phones: the two ways to reach them sit here, small and side by side (large screens keep them in the side card) -->
+            <div v-if="!isOwn" class="mt-2 flex w-full flex-row gap-2 sm:w-[360px] lg:hidden">
+              <span v-if="provider.workStatus === 'paused'" class="wm-btn wm-btn-primary !min-h-11 !px-3 !text-[14.5px] min-w-0 flex-[3] whitespace-normal leading-tight opacity-50 pointer-events-none" aria-disabled="true">Bookings paused</span>
+              <router-link v-else :to="`/provider/${provider.id}/request`" class="wm-btn wm-btn-primary !min-h-11 !px-3 !text-[14.5px] min-w-0 flex-[3] whitespace-normal text-center leading-tight">
                 {{ provider.workStatus === 'busy' ? 'Book for Later' : 'Request this service' }}
               </router-link>
-              <router-link :to="`/messages/${provider.id}`" class="wm-btn wm-btn-secondary !min-h-11 !text-[14.5px] w-full">
+              <router-link :to="`/messages/${provider.id}`" class="wm-btn wm-btn-secondary !min-h-11 !px-3 !text-[14.5px] min-w-0 flex-[2] whitespace-normal leading-tight">
                 <i class="bi bi-chat-dots" aria-hidden="true"></i> Message
               </router-link>
             </div>
