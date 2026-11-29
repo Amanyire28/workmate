@@ -54,13 +54,14 @@
       </button>
     </div>
 
+    <!-- Photos and videos sit a little in from the edges, so it is clear the whole picture is there and nothing is cut off -->
     <!-- A video (one per post) -->
-    <div v-if="video" class="mt-2.5">
+    <div v-if="video" class="mx-3 mt-2.5 overflow-hidden rounded-xl">
       <VideoPlayer :media="video" :label="`Video by ${post.author.name}`" :opens-viewer="videoViewer" @open="$emit('open-video', post, $event)" />
     </div>
 
     <!-- One photo keeps its whole shape (blurred copy behind); more go in a grid of up to four -->
-    <div v-else-if="photos.length" class="mt-2.5" :class="photos.length > 1 ? 'grid grid-cols-2 gap-0.5' : ''">
+    <div v-else-if="photos.length" class="mx-3 mt-2.5 overflow-hidden rounded-xl" :class="photos.length > 1 ? 'grid grid-cols-2 gap-0.5' : ''">
       <button
         v-for="(m, i) in shownMedia"
         :key="m.id"
