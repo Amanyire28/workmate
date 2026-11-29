@@ -12,7 +12,7 @@
 
     <template v-else>
       <!-- Identity: the cover runs full width under the top bar; the details stay centred -->
-      <section class="bg-white/75 border-b border-line" aria-labelledby="provider-name">
+      <section class="bg-white border-b border-line" aria-labelledby="provider-name">
         <ProviderCover :provider="provider" :editable="isOwn" />
         <div class="wm-container wm-container-md pb-5 lg:pb-6 flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-3 sm:gap-5">
           <!-- The photo overlaps the bottom of the cover -->
@@ -48,12 +48,13 @@
         </div>
       </section>
 
-      <div class="wm-container wm-container-md wm-page !pt-4 lg:!pt-6">
-        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 lg:gap-x-8 lg:gap-y-6">
+      <!-- Flat bands like the Community feed: no floating cards, a slim strip of page between sections -->
+      <div class="wm-container wm-container-md wm-page !pt-2 lg:!pt-4">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-2 lg:gap-x-4 lg:gap-y-3">
 
           <!-- Action panel: after identity on mobile, sticky right column on desktop -->
           <aside
-            class="wm-card wm-card-lg !bg-white/75 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start lg:sticky lg:top-[calc(var(--wm-header-h)+24px)]"
+            class="wm-feed-post px-4 py-4 lg:p-6 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start lg:sticky lg:top-[calc(var(--wm-header-h)+24px)]"
             aria-label="Hire this provider"
           >
             <dl class="flex flex-col gap-3">
@@ -111,14 +112,14 @@
           </aside>
 
           <!-- The owner: a suggestion for their profile, while it applies -->
-          <SuggestionCard v-if="isOwn" page="provider" />
+          <SuggestionCard v-if="isOwn" page="provider" class="!rounded-none !border-x-0 !bg-white !shadow-none !backdrop-blur-none max-sm:-mx-4 sm:!rounded-xl sm:!border-x" />
 
           <!-- What they do and usually charge, then their work -->
           <ProviderServicesSection :provider="provider" :is-own="isOwn" />
           <ProviderWorkSection :provider="provider" :is-own="isOwn" :provider-name="name" />
 
           <!-- About -->
-          <section class="wm-card wm-card-lg flex flex-col gap-6" aria-label="About this provider">
+          <section class="wm-feed-post px-4 py-4 lg:p-6 flex flex-col gap-6" aria-label="About this provider">
             <div>
               <h2 class="text-[19px] lg:text-xl font-semibold text-ink">About</h2>
               <p class="mt-2 text-[15px] leading-relaxed text-ink/85">{{ provider.description }}</p>
@@ -150,7 +151,7 @@
           </section>
 
           <!-- Recent jobs & client feedback -->
-          <section class="wm-card wm-card-lg" aria-labelledby="recent-jobs-heading">
+          <section class="wm-feed-post px-4 py-4 lg:p-6" aria-labelledby="recent-jobs-heading">
             <h2 id="recent-jobs-heading" class="text-[19px] lg:text-xl font-semibold text-ink">Customer reviews</h2>
 
             <template v-if="summary">
@@ -194,7 +195,7 @@
           </section>
 
           <!-- Community: what they share themselves, separate from jobs done through WorkMate -->
-          <section v-if="community" class="wm-card wm-card-lg" aria-labelledby="community-heading">
+          <section v-if="community" class="wm-feed-post px-4 py-4 lg:p-6" aria-labelledby="community-heading">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="min-w-0">
                 <h2 id="community-heading" class="text-[19px] lg:text-xl font-semibold text-ink">In the community</h2>
@@ -229,7 +230,7 @@
           </section>
 
           <!-- Trust & safety -->
-          <section class="wm-card wm-card-lg" aria-labelledby="trust-heading">
+          <section class="wm-feed-post px-4 py-4 lg:p-6" aria-labelledby="trust-heading">
             <h2 id="trust-heading" class="text-[19px] lg:text-xl font-semibold text-ink">Trust &amp; safety</h2>
             <p class="text-sm text-muted mt-2">
               For any job: agree the price in WorkMate chat, check the work before you pay, and meet in a safe place.

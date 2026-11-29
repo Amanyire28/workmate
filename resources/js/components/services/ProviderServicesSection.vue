@@ -1,6 +1,6 @@
 <template>
   <!-- Services & Prices: what they do and what they usually charge. Customers only see it when there's something listed. -->
-  <section v-if="isOwn || listings.length" id="services" class="wm-card wm-card-lg scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="services-heading">
+  <section v-if="isOwn || listings.length" id="services" class="wm-feed-post px-4 py-4 lg:p-6 scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="services-heading">
     <div class="flex items-center justify-between gap-3">
       <h2 id="services-heading" class="text-[19px] lg:text-xl font-semibold text-ink">Services &amp; Prices</h2>
       <button v-if="isOwn && listings.length && listings.length < MAX" type="button" class="wm-btn wm-btn-tint !min-h-10 !px-3.5" @click="openAdd">
@@ -29,8 +29,8 @@
     <template v-else>
       <div v-for="group in groups" :key="group.key" class="mt-4 first:mt-3">
         <h3 v-if="groups.length > 1 || group.name" class="mb-1.5 text-[13px] font-semibold uppercase tracking-wide text-muted">{{ group.name ? `${group.name}` : 'Services' }}</h3>
-        <ul class="divide-y divide-line rounded-xl border border-line">
-          <li v-for="s in group.items" :key="s.id" class="flex items-center gap-3 px-3.5 py-3" :class="{ 'bg-[#F8FAFC]': s.is_active === false }">
+        <ul class="divide-y divide-line">
+          <li v-for="s in group.items" :key="s.id" class="flex items-center gap-3 py-3" :class="{ 'bg-[#F8FAFC] px-2': s.is_active === false }">
             <div class="min-w-0 flex-1">
               <p class="text-[15px] font-medium text-ink" :class="{ 'text-muted': s.is_active === false }">
                 {{ s.title }}

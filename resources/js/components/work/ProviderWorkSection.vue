@@ -1,6 +1,6 @@
 <template>
   <!-- ============ Featured projects: up to three flagship jobs, a few large cards ============ -->
-  <section v-if="featured.length || (isOwn && !loading && !failed)" id="projects" class="wm-card wm-card-lg scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="projects-heading">
+  <section v-if="featured.length || (isOwn && !loading && !failed)" id="projects" class="wm-feed-post px-4 py-4 lg:p-6 scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="projects-heading">
     <div class="flex items-center justify-between gap-3">
       <h2 id="projects-heading" class="text-[19px] lg:text-xl font-semibold text-ink">Featured projects</h2>
       <button v-if="isOwn && featured.length && featured.length < MAX_FEATURED && !full" type="button" class="wm-btn wm-btn-tint !min-h-10 !px-3.5" @click="add(true)">
@@ -57,7 +57,7 @@
   </section>
 
   <!-- ============ Recent work: everything else, as a compact grid ============ -->
-  <section v-if="isOwn || recent.length || loading" id="work" class="wm-card wm-card-lg scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="work-heading">
+  <section v-if="isOwn || recent.length || loading" id="work" class="wm-feed-post px-4 py-4 lg:p-6 scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="work-heading">
     <div class="flex items-center justify-between gap-3">
       <h2 id="work-heading" class="text-[19px] lg:text-xl font-semibold text-ink">
         Recent work<span v-if="recentShown" class="ml-1.5 text-[15px] font-normal text-muted">{{ recentShown }}</span>
