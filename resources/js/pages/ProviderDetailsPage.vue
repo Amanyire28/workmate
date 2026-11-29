@@ -183,9 +183,10 @@
                 <li v-for="r in reviews" :key="r.id" class="py-4 first:pt-0 last:pb-0">
                   <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                     <h3 class="text-[15px] font-semibold text-ink">{{ r.jobTitle }}</h3>
-                    <span :class="['wm-pill wm-pill-plain', r.wouldHireAgain ? 'wm-pill-success' : 'wm-pill-error']">
-                      <i :class="['bi', r.wouldHireAgain ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-down-fill']" aria-hidden="true"></i>
-                      {{ r.wouldHireAgain ? 'Would hire again' : 'Wouldn’t hire again' }}
+                    <!-- Only the positive is shown: a "wouldn't hire again" tag adds little to the stars and the written comment -->
+                    <span v-if="r.wouldHireAgain" class="wm-pill wm-pill-plain wm-pill-success">
+                      <i class="bi bi-hand-thumbs-up-fill" aria-hidden="true"></i>
+                      Would hire again
                     </span>
                   </div>
                   <p class="wm-meta mt-0.5">{{ r.clientName }} · {{ r.area }} · {{ r.completedAt }}</p>

@@ -21,6 +21,7 @@ const routes = [
     { path: '/workers',              component: RecommendedWorkersPage, meta: { title: 'Top-rated Providers – WorkMate' } },
     { path: '/browse',               component: BrowseServicesPage,     meta: { title: 'Find a Service Provider – WorkMate' } },
     { path: '/provider/:id',         component: ProviderDetailsPage,    meta: { title: 'Provider – WorkMate' } },
+    { path: '/provider/:id/work',    component: () => import('@/pages/ProviderWorkPage.vue'),        meta: { title: 'Work – WorkMate' } },
     { path: '/provider/:id/request', component: () => import('@/pages/RequestServicePage.vue'),     meta: { title: 'Request a Service – WorkMate', requiresAuth: true } },
     { path: '/post-job',             component: () => import('@/pages/PostJobPage.vue'),            meta: { title: 'Post a Job – WorkMate', requiresAuth: true } },
     { path: '/find-work',            component: FindWorkPage,           meta: { title: 'Find Work – WorkMate' } },
