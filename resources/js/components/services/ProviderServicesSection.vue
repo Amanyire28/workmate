@@ -1,13 +1,21 @@
 <template>
   <!-- Services & Prices: what they do and what they usually charge. Customers only see it when there's something listed. -->
   <section v-if="isOwn || listings.length" id="services" class="wm-feed-post px-4 py-4 lg:p-6 scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="services-heading">
+    <!-- Folded by default, with a one-line summary, so the featured projects below are what the eye meets first -->
     <div class="flex items-center justify-between gap-3">
-      <h2 id="services-heading" class="text-[19px] lg:text-xl font-semibold text-ink">Services &amp; Prices</h2>
-      <button v-if="isOwn && listings.length && listings.length < MAX" type="button" class="wm-btn wm-btn-tint !min-h-10 !px-3.5" @click="openAdd">
+      <h2 id="services-heading" class="min-w-0 flex-1 text-[19px] lg:text-xl font-semibold text-ink">
+        <button type="button" class="flex min-h-11 w-full items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" :aria-expanded="expanded ? 'true' : 'false'" aria-controls="services-body" @click="open = !open">
+          <span class="shrink-0">Services &amp; Prices</span>
+          <span v-if="!expanded && listings.length" class="min-w-0 truncate text-[14px] font-normal text-muted">{{ summary }}</span>
+          <i :class="['bi ml-auto shrink-0 text-[15px] text-muted', expanded ? 'bi-chevron-up' : 'bi-chevron-down']" aria-hidden="true"></i>
+        </button>
+      </h2>
+      <button v-if="expanded && isOwn && listings.length && listings.length < MAX" type="button" class="wm-btn wm-btn-tint !min-h-10 !px-3.5" @click="openAdd">
         <i class="bi bi-plus-lg" aria-hidden="true"></i> Add service
       </button>
     </div>
 
+    <div id="services-body" v-show="expanded">
     <div v-if="loading && !listings.length" class="mt-3 flex flex-col gap-2" aria-busy="true">
       <div v-for="n in 2" :key="n" class="wm-skeleton h-14 !rounded-xl"></div>
     </div>
@@ -65,6 +73,7 @@
         <i class="bi bi-info-circle mr-1" aria-hidden="true"></i>Prices are a guide. Agree the final price with {{ isOwn ? 'each customer' : 'the provider' }} before the work starts.
       </p>
     </template>
+    </div>
 
     <ServiceComposer v-if="isOwn" :open="composing" :item="editing" :categories="offered" @close="closeComposer" @saved="saved" @removed="removed" />
   </section>
@@ -72,6 +81,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import ServiceComposer from './ServiceComposer.vue';
 import { api } from '@/api/client.js';
 import { showFlash } from '@/stores/flash.js';
@@ -85,6 +95,9 @@ const props = defineProps({
 });
 
 const listings = ref([]);
+// Folded until opened. It opens by itself when there is something to do in it (an owner with nothing listed yet, or a failed load),
+// and when a link points at it (#services).
+const open = ref(false);
 const loading = ref(false);
 const failed = ref(false);
 const busy = ref(false);
@@ -105,6 +118,12 @@ const groups = computed(() => {
   }
   return out;
 });
+const expanded = computed(() => open.value || failed.value || (props.isOwn && !loading.value && !listings.value.length));
+const summary = computed(() => {
+  const n = listings.value.length;
+  const names = listings.value.slice(0, 2).map(s => s.title).join(', ');
+  return `${n} ${n === 1 ? 'service' : 'services'}${names ? ` · ${names}${n > 2 ? ` +${n - 2}` : ''}` : ''}`;
+});
 const first = computed(() => listings.value[0]?.position);
 const last = computed(() => listings.value[listings.value.length - 1]?.position);
 
@@ -120,6 +139,8 @@ async function load() {
   }
 }
 watch(() => [props.provider.id, props.isOwn], () => { listings.value = []; load(); }, { immediate: true });
+const route = useRoute();
+watch(() => route.hash, (h) => { if (h === '#services') open.value = true; }, { immediate: true });
 
 function openAdd() { editing.value = null; composing.value = true; }
 function openEdit(s) { editing.value = s; composing.value = true; }

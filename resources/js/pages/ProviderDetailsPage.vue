@@ -57,25 +57,34 @@
             class="wm-feed-post px-4 py-4 lg:p-6 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start lg:sticky lg:top-[calc(var(--wm-header-h)+24px)]"
             aria-label="Hire this provider"
           >
-            <dl class="flex flex-col gap-3">
-              <div v-if="provider.priceFrom">
-                <dt class="wm-meta">Starting price</dt>
-                <dd class="text-lg font-semibold text-ink">
-                  {{ formatPrice(provider.priceFrom) }}
-                  <span class="text-sm font-normal text-muted">/ {{ provider.priceBasis }}</span>
-                </dd>
-              </div>
-              <div>
-                <dt class="wm-meta">Availability</dt>
-                <dd class="mt-1 flex flex-col items-start gap-1.5">
-                  <AvailabilityBadge :provider="provider" show-detail />
-                  <!-- What that means for the customer, in one line -->
-                  <span v-if="provider.workStatus === 'busy'" class="text-[13px] text-[#475569]">Currently working on another assignment. You can still book this provider for a later date.</span>
-                  <span v-else-if="workInfo" class="text-[13px] text-[#475569]">{{ workInfo.text }}</span>
-                  <span v-if="provider.availability" class="text-sm text-ink">{{ provider.availability }}</span>
-                </dd>
-              </div>
-            </dl>
+            <!-- Phones: the price and availability stay in view; the explanations fold away (always open on large screens) -->
+            <div class="flex items-start justify-between gap-3">
+              <dl class="flex min-w-0 flex-1 flex-wrap gap-x-8 gap-y-2 lg:flex-col lg:gap-3">
+                <div v-if="provider.priceFrom">
+                  <dt class="wm-meta">Starting price</dt>
+                  <dd class="text-lg font-semibold text-ink">
+                    {{ formatPrice(provider.priceFrom) }}
+                    <span class="text-sm font-normal text-muted">/ {{ provider.priceBasis }}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="wm-meta">Availability</dt>
+                  <dd class="mt-1 flex flex-col items-start gap-1.5">
+                    <AvailabilityBadge :provider="provider" show-detail />
+                  </dd>
+                </div>
+              </dl>
+              <button type="button" class="wm-icon-btn -mr-2 -mt-1 shrink-0 text-muted lg:hidden" :aria-expanded="hireOpen ? 'true' : 'false'" aria-controls="hire-details"
+                :aria-label="hireOpen ? 'Hide availability and safety details' : 'Show availability and safety details'" @click="hireOpen = !hireOpen">
+                <i :class="['bi text-[16px]', hireOpen ? 'bi-chevron-up' : 'bi-chevron-down']" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div id="hire-details" class="mt-3 flex flex-col gap-1.5" :class="hireOpen ? '' : 'max-lg:hidden'">
+              <!-- What that means for the customer, in one line -->
+              <span v-if="provider.workStatus === 'busy'" class="text-[13px] text-[#475569]">Currently working on another assignment. You can still book this provider for a later date.</span>
+              <span v-else-if="workInfo" class="text-[13px] text-[#475569]">{{ workInfo.text }}</span>
+              <span v-if="provider.availability" class="text-sm text-ink">{{ provider.availability }}</span>
+            </div>
 
             <!-- Your own profile: how customers see it, with your tools instead of theirs -->
             <div v-if="isOwn" class="mt-4 flex flex-col gap-2">
@@ -105,7 +114,7 @@
               </button>
             </div>
 
-            <p class="wm-notice wm-notice-warning mt-4 !text-[13px]">
+            <p class="wm-notice wm-notice-warning mt-4 !text-[13px]" :class="hireOpen ? '' : 'max-lg:hidden'">
               <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
               <span>Agree the price in WorkMate chat. Don’t pay before the work is agreed, and never send money to someone you haven’t met.</span>
             </p>
@@ -283,6 +292,8 @@ const name = computed(() => (provider.value ? displayName(provider.value) : ''))
 const reviews = computed(() => (provider.value ? reviewsFor(provider.value.id) : []));
 const summary = computed(() => feedbackSummary(reviews.value));
 const reportOpen = ref(false);
+// Phones: the availability and safety explanations in the hire panel start folded
+const hireOpen = ref(false);
 const isOwn = computed(() => !!provider.value && isOwnProvider(provider.value.id));
 
 // The shared catalog holds only recent reviews; fetch this provider's full list
