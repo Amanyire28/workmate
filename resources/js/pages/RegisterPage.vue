@@ -1,16 +1,17 @@
 <template>
-  <AuthCard
+  <AuthLayout
+    compact
     title="Create your account"
     subtitle="One account lets you hire people now and offer your own services later."
     :error="error"
   >
     <!-- Came through someone's invitation link -->
-    <p v-if="invitation.inviter" class="mb-4 flex items-center gap-2.5 rounded-2xl bg-primary-tint px-3.5 py-2.5 text-[14px] text-ink">
+    <p v-if="invitation.inviter" class="mb-3 flex items-center gap-2.5 rounded-2xl bg-primary-tint px-3.5 py-2 text-[14px] text-ink">
       <i class="bi bi-person-heart text-lg text-primary" aria-hidden="true"></i>
       <span><span class="font-semibold">{{ invitation.inviter }}</span> invited you to WorkMate.</span>
     </p>
 
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+    <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
       <FormField v-model="form.name" label="Full name" autocomplete="name" required :error-message="errors.name" />
       <FormField
         v-model="form.email"
@@ -49,37 +50,37 @@
         :error-message="errors.password_confirmation"
       />
 
-      <div class="flex flex-col gap-2">
-        <label class="flex items-start gap-3 rounded-2xl border bg-white p-3.5" :class="errors.accept_terms ? 'border-[#B91C1C]' : 'border-line'">
+      <div class="flex flex-col gap-1">
+        <label class="flex items-start gap-3 rounded-xl py-1.5" :class="errors.accept_terms ? 'bg-[#FEF2F2] px-2' : ''">
           <input v-model="form.accept_terms" type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-[#1769D2]" aria-describedby="accept-terms-error" :aria-invalid="!!errors.accept_terms || undefined" />
           <span class="text-[14px] text-ink">
             I am {{ appSettings.minimumAge }} or older. I agree to the
-            <router-link to="/legal/terms" class="wm-link font-medium">Terms and Conditions</router-link>
-            and have read the <router-link to="/legal/privacy" class="wm-link font-medium">Privacy Policy</router-link>.
+            <router-link to="/legal/terms" class="wm-link !inline !min-h-0 font-medium">Terms and Conditions</router-link>
+            and <router-link to="/legal" class="wm-link !inline !min-h-0 font-medium">WorkMate’s other policies</router-link>,
+            and have read the <router-link to="/legal/privacy" class="wm-link !inline !min-h-0 font-medium">Privacy Policy</router-link>.
           </span>
         </label>
         <p v-if="errors.accept_terms" id="accept-terms-error" class="text-[13px] text-[#B91C1C]">{{ errors.accept_terms }}</p>
-        <label class="flex items-start gap-3 px-3.5 py-1">
+        <label class="flex items-start gap-3 py-1.5">
           <input v-model="form.marketing" type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-[#1769D2]" />
           <span class="text-[14px] text-ink-soft">Send me occasional news and offers from WorkMate (optional).</span>
         </label>
       </div>
 
-      <PrimaryButton type="submit" :loading="busy">Create account</PrimaryButton>
-      <p class="wm-meta text-center">Terms and conditions apply.</p>
+      <PrimaryButton type="submit" :loading="busy" class="mt-1">Create account</PrimaryButton>
     </form>
 
     <template #footer>
       Already have an account?
       <router-link :to="{ path: '/sign-in', query: route.query.redirect ? { redirect: route.query.redirect } : {} }" class="wm-link font-medium">Sign in</router-link>
     </template>
-  </AuthCard>
+  </AuthLayout>
 </template>
 
 <script setup>
 import { reactive, ref, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import AuthCard from '@/components/AuthCard.vue';
+import AuthLayout from '@/components/auth/AuthLayout.vue';
 import FormField from '@/components/FormField.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import { register, safeRedirect } from '@/stores/auth.js';

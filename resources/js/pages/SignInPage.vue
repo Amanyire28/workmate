@@ -1,5 +1,5 @@
 <template>
-  <AuthCard title="Sign in" subtitle="Use the email address and password for your WorkMate account." :error="error">
+  <AuthLayout title="Welcome back" subtitle="Sign in with the email address and password for your WorkMate account." :error="error">
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <FormField
         v-model="form.email"
@@ -19,7 +19,7 @@
         :error-message="errors.password"
       />
 
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-x-3">
         <label class="inline-flex min-h-11 items-center gap-2.5 text-[15px] text-ink">
           <input v-model="form.remember" type="checkbox" class="h-5 w-5 accent-primary" />
           Keep me signed in on this device
@@ -34,13 +34,13 @@
       New to WorkMate?
       <router-link :to="{ path: '/register', query: route.query.redirect ? { redirect: route.query.redirect } : {} }" class="wm-link font-medium">Create an account</router-link>
     </template>
-  </AuthCard>
+  </AuthLayout>
 </template>
 
 <script setup>
 import { reactive, ref, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import AuthCard from '@/components/AuthCard.vue';
+import AuthLayout from '@/components/auth/AuthLayout.vue';
 import FormField from '@/components/FormField.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import { signIn, safeRedirect } from '@/stores/auth.js';
