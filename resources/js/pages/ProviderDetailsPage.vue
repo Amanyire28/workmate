@@ -44,6 +44,16 @@
               <AvailabilityBadge :provider="provider" show-detail />
               <PresenceLabel :presence="provider.presence" />
             </div>
+            <!-- Phones: the two ways to reach them sit here, small and stacked (large screens keep them in the side card) -->
+            <div v-if="!isOwn" class="mt-2 flex w-full flex-col gap-2 sm:w-[260px] lg:hidden">
+              <span v-if="provider.workStatus === 'paused'" class="wm-btn wm-btn-primary !min-h-11 !text-[14.5px] w-full opacity-50 pointer-events-none" aria-disabled="true">Bookings paused</span>
+              <router-link v-else :to="`/provider/${provider.id}/request`" class="wm-btn wm-btn-primary !min-h-11 !text-[14.5px] w-full">
+                {{ provider.workStatus === 'busy' ? 'Book for Later' : 'Request this service' }}
+              </router-link>
+              <router-link :to="`/messages/${provider.id}`" class="wm-btn wm-btn-secondary !min-h-11 !text-[14.5px] w-full">
+                <i class="bi bi-chat-dots" aria-hidden="true"></i> Message
+              </router-link>
+            </div>
           </div>
         </div>
       </section>
@@ -99,7 +109,7 @@
                 <i class="bi bi-inbox" aria-hidden="true"></i> Requests you’ve received
               </router-link>
             </div>
-            <div v-else class="mt-4 flex flex-col gap-2">
+            <div v-else class="mt-4 flex flex-col gap-2 max-lg:hidden">
               <span v-if="provider.workStatus === 'paused'" class="wm-btn wm-btn-primary wm-btn-lg wm-btn-block opacity-50 pointer-events-none" aria-disabled="true">
                 Bookings paused
               </span>
@@ -109,10 +119,6 @@
               <router-link :to="`/messages/${provider.id}`" class="wm-btn wm-btn-secondary wm-btn-lg wm-btn-block">
                 <i class="bi bi-chat-dots" aria-hidden="true"></i> Message
               </router-link>
-              <button type="button" class="wm-btn wm-btn-ghost wm-btn-block !min-h-11" :aria-pressed="isSaved(provider.id)" @click="toggleSaved(provider.id, name)">
-                <i :class="['bi', isSaved(provider.id) ? 'bi-heart-fill text-[#E11D48]' : 'bi-heart']" aria-hidden="true"></i>
-                {{ isSaved(provider.id) ? 'Saved' : 'Save for later' }}
-              </button>
             </div>
 
             <p class="wm-notice wm-notice-warning mt-4 !text-[13px]" :class="hireOpen ? '' : 'max-lg:hidden'">
@@ -280,7 +286,6 @@ import { providers, loadProviderReviews, agoLabel } from '@/stores/catalog.js';
 import { api } from '@/api/client.js';
 import { categoryOf, toggleFollow } from '@/stores/community.js';
 import { countProfileView } from '@/utils/usage.js';
-import { isSaved, toggleSaved } from '@/stores/saved.js';
 import {
   displayName, tradeLabel, formatPrice, categoryIcon, categoryLabel, providerTypeLabels,
 } from '@/utils/ui.js';
