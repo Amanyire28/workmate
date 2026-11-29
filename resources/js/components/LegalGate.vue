@@ -10,34 +10,10 @@
       <div class="mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pt-[calc(24px+env(safe-area-inset-top,0px))] pb-[calc(24px+var(--wm-safe-bottom,0px))]">
         <div class="flex items-center justify-between gap-3">
           <AppLogo />
-          <span v-if="steps.length > 1" class="wm-meta">Step {{ stepIndex + 1 }} of {{ steps.length }}</span>
         </div>
 
-        <!-- 1. Welcome (first opening on this device) -->
-        <section v-if="step === 'welcome'" class="mt-8 flex flex-1 flex-col">
-          <h1 :id="headingId" ref="heading" tabindex="-1" class="wm-h1 focus:outline-none">Welcome to WorkMate</h1>
-          <p class="wm-lead mt-2">Find trusted people for the work you need done, or get hired for your skills, close to home in Uganda.</p>
-          <ul class="mt-6 flex flex-col gap-4">
-            <li class="flex items-start gap-3">
-              <span class="wm-icon-tile shrink-0" aria-hidden="true"><i class="bi bi-search"></i></span>
-              <span><span class="block font-semibold text-ink">Find providers near you</span><span class="wm-meta">Compare profiles, reviews and the verification tick, then message or send a request.</span></span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="wm-icon-tile shrink-0" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
-              <span><span class="block font-semibold text-ink">You pay the provider directly</span><span class="wm-meta">WorkMate never collects or holds money for jobs. Agree the price before work begins.</span></span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="wm-icon-tile shrink-0" aria-hidden="true"><i class="bi bi-tools"></i></span>
-              <span><span class="block font-semibold text-ink">Offer your own skills</span><span class="wm-meta">Apply as a provider, get verified and receive requests from customers.</span></span>
-            </li>
-          </ul>
-          <div class="mt-auto pt-8">
-            <button type="button" class="wm-btn wm-btn-primary wm-btn-lg wm-btn-block" @click="next">Get started</button>
-          </div>
-        </section>
-
-        <!-- 2. Terms and Privacy -->
-        <section v-else-if="step === 'terms'" class="mt-8 flex flex-1 flex-col">
+        <!-- Updated documents, for someone who already has an account -->
+        <section class="mt-8 flex flex-1 flex-col">
           <h1 :id="headingId" ref="heading" tabindex="-1" class="wm-h1 focus:outline-none">{{ isUpdate ? 'We’ve updated our terms' : 'Before you start' }}</h1>
           <p class="wm-lead mt-2">
             {{ isUpdate ? 'Please read what changed and agree to continue using WorkMate.' : 'Please read and agree to how WorkMate works. Tap a document to read it in full.' }}
@@ -82,17 +58,6 @@
           </div>
         </section>
 
-        <!-- 3. Device permissions -->
-        <section v-else-if="step === 'permissions'" class="mt-8 flex flex-1 flex-col">
-          <h1 :id="headingId" ref="heading" tabindex="-1" class="wm-h1 focus:outline-none">Allow what helps you</h1>
-          <p class="wm-lead mt-2">Each one is optional. Your phone asks you to confirm, and you can change your mind later in Account → Legal and privacy.</p>
-          <div class="wm-card mt-5 !py-1">
-            <PermissionList />
-          </div>
-          <div class="mt-auto pt-6">
-            <button type="button" class="wm-btn wm-btn-primary wm-btn-lg wm-btn-block" @click="finish">Continue to WorkMate</button>
-          </div>
-        </section>
       </div>
     </div>
   </Teleport>
@@ -102,19 +67,15 @@
 import { ref, computed, watch, nextTick, onMounted, useId } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppLogo from './AppLogo.vue';
-import PermissionList from './PermissionList.vue';
 import { auth, loadSession, signOut } from '@/stores/auth.js';
 import { appSettings } from '@/stores/catalog.js';
 import { refreshPush } from '@/stores/push.js';
-import {
-  legal, loadLegalDocuments, guestPending, agreeOnThisDevice,
-  permissionsAsked, markPermissionsAsked, acceptDocuments, legalGate,
-} from '@/stores/legal.js';
+import { legal, loadLegalDocuments, acceptDocuments, legalGate } from '@/stores/legal.js';
 
 /**
- * Shown over the app until the legal documents are agreed to:
- * - first opening on a device: welcome → Terms and Privacy → permissions
- * - signed in with new or materially changed documents: agree to continue
+ * Shown over the app only to someone who already has an account and has new or materially changed documents to agree to.
+ * A new person agrees once, with the box on the registration form (which records every document), so nobody is stopped
+ * before they can browse, and there are no steps to go through.
  * Reading a document (/legal/…) shows that page; coming back returns here.
  */
 const route = useRoute();
@@ -123,14 +84,11 @@ const headingId = useId();
 const heading = ref(null);
 
 const checked = ref(false);
-const flow = ref(null);        // { steps, documents, isUpdate } while showing
-const stepIndex = ref(0);
+const flow = ref(null);        // { account, documents, isUpdate } while showing
 const agreed = ref(false);
 const busy = ref(false);
 const error = ref('');
 
-const step = computed(() => flow.value?.steps[stepIndex.value] || null);
-const steps = computed(() => flow.value?.steps || []);
 const isUpdate = computed(() => !!flow.value?.isUpdate);
 const documents = computed(() => flow.value?.documents || []);
 
@@ -157,23 +115,11 @@ function decide() {
   // Already part-way through: keep going
   if (flow.value && flow.value.account === !!auth.user) return;
 
-  if (auth.user) {
-    const pending = auth.user.legal_pending || [];
-    if (!pending.length) { flow.value = null; return; }
-    const update = pending.every(d => d.is_update);
-    flow.value = { account: true, isUpdate: update, documents: pending, steps: permissionsAsked() ? ['terms'] : ['terms', 'permissions'] };
-  } else {
-    const pending = guestPending();
-    if (!pending.length) { flow.value = null; return; }
-    const firstTime = pending.length === legal.documents.filter(d => d.audience === 'everyone').length && !permissionsAsked();
-    flow.value = {
-      account: false,
-      isUpdate: !firstTime,
-      documents: pending,
-      steps: firstTime ? ['welcome', 'terms', 'permissions'] : ['terms'],
-    };
-  }
-  stepIndex.value = 0;
+  // Only signed-in people with something new to agree to; nobody who is just browsing is stopped
+  if (!auth.user) { flow.value = null; return; }
+  const pending = auth.user.legal_pending || [];
+  if (!pending.length) { flow.value = null; return; }
+  flow.value = { account: true, isUpdate: pending.every(d => d.is_update), documents: pending };
   agreed.value = false;
   error.value = '';
 }
@@ -183,27 +129,13 @@ async function focusHeading() {
   heading.value?.focus?.();
 }
 
-function next() {
-  if (stepIndex.value < steps.value.length - 1) {
-    stepIndex.value += 1;
-    agreed.value = false;
-    focusHeading();
-  } else {
-    finish();
-  }
-}
-
 async function agree() {
   busy.value = true;
   error.value = '';
   try {
-    if (auth.user) {
-      await acceptDocuments(documents.value.map(d => d.version_id));
-    }
-    // Remembered on this device too, so signing out doesn't ask again
-    agreeOnThisDevice(documents.value.filter(d => d.audience === 'everyone'));
+    await acceptDocuments(documents.value.map(d => d.version_id));
     busy.value = false;
-    next();
+    finish();
   } catch (e) {
     busy.value = false;
     error.value = e.message || 'That didn’t save. Check your connection and try again.';
@@ -217,7 +149,6 @@ async function agree() {
 }
 
 function finish() {
-  if (steps.value.includes('permissions')) markPermissionsAsked();
   flow.value = null;
   document.documentElement.style.overflow = '';
 }
