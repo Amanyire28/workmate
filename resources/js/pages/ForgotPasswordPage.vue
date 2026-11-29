@@ -1,5 +1,5 @@
 <template>
-  <AuthCard
+  <AuthLayout
     title="Reset your password"
     subtitle="Enter your account’s email address and we’ll send you a link to choose a new password."
     :error="error"
@@ -25,12 +25,12 @@
     <template #footer>
       <router-link to="/sign-in" class="wm-link font-medium">Back to sign in</router-link>
     </template>
-  </AuthCard>
+  </AuthLayout>
 </template>
 
 <script setup>
 import { ref, nextTick } from 'vue';
-import AuthCard from '@/components/AuthCard.vue';
+import AuthLayout from '@/components/auth/AuthLayout.vue';
 import FormField from '@/components/FormField.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import { api, fieldErrors } from '@/api/client.js';

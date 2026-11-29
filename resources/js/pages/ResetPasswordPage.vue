@@ -1,5 +1,5 @@
 <template>
-  <AuthCard title="Choose a new password" :subtitle="email ? `For ${email}` : ''" :error="error">
+  <AuthLayout title="Choose a new password" :subtitle="email ? `For ${email}` : ''" :error="error">
     <template v-if="done">
       <p class="wm-notice wm-notice-success" role="status">
         <i class="bi bi-check-circle" aria-hidden="true"></i>
@@ -40,13 +40,13 @@
       </p>
       <PrimaryButton type="submit" :loading="busy">Save new password</PrimaryButton>
     </form>
-  </AuthCard>
+  </AuthLayout>
 </template>
 
 <script setup>
 import { reactive, ref, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import AuthCard from '@/components/AuthCard.vue';
+import AuthLayout from '@/components/auth/AuthLayout.vue';
 import FormField from '@/components/FormField.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import { api, fieldErrors } from '@/api/client.js';

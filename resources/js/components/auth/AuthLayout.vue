@@ -56,8 +56,11 @@ defineProps({
 }
 .auth-heading { position: relative; width: 100%; max-width: 480px; margin-inline: auto; padding: 24px 24px 60px; color: #fff; }
 .auth-brand { margin-bottom: 10px; }
+/* The mark is white on the blue (its normal blue would vanish into it) */
+.auth-brand :deep(path) { stroke: #fff; }
+.auth-brand :deep(circle) { fill: #7DD3FC; }
 .auth-title { font-size: 2.125rem; line-height: 1.12; font-weight: 800; letter-spacing: -0.025em; text-shadow: 0 2px 18px rgba(8, 22, 84, 0.45); }
-.auth-subtitle { margin-top: 8px; max-width: 30ch; font-size: 1rem; line-height: 1.5; color: #E0F2FE; text-shadow: 0 1px 10px rgba(8, 22, 84, 0.55); }
+.auth-subtitle { overflow-wrap: anywhere; margin-top: 8px; max-width: 30ch; font-size: 1rem; line-height: 1.5; color: #E0F2FE; text-shadow: 0 1px 10px rgba(8, 22, 84, 0.55); }
 
 /* The white panel rises out of the blue */
 .auth-side { position: relative; margin-top: -36px; }
@@ -124,11 +127,13 @@ defineProps({
 
 /* A small icon inside the email and password boxes */
 .auth-form :deep(input.wm-input[autocomplete="email"]),
-.auth-form :deep(input.wm-input[autocomplete="current-password"]) { padding-left: 48px; background-repeat: no-repeat; background-position: 16px center; background-size: 20px 20px; }
+.auth-form :deep(input.wm-input[autocomplete="current-password"]),
+.auth-form :deep(input.wm-input[autocomplete="new-password"]) { padding-left: 48px; background-repeat: no-repeat; background-position: 16px center; background-size: 20px 20px; }
 .auth-form :deep(input.wm-input[autocomplete="email"]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 7.5 8 6 8-6'/%3E%3C/svg%3E");
 }
-.auth-form :deep(input.wm-input[autocomplete="current-password"]) {
+.auth-form :deep(input.wm-input[autocomplete="current-password"]),
+.auth-form :deep(input.wm-input[autocomplete="new-password"]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10' width='15' height='10' rx='3'/%3E%3Cpath d='M8 10V7.5a4 4 0 0 1 8 0V10'/%3E%3C/svg%3E");
 }
 

@@ -8,10 +8,7 @@
     </p>
 
     <!-- Result of opening the confirmation link from the email -->
-    <p v-if="verificationNotice" :class="['wm-notice mt-5', `wm-notice-${verificationNotice.tone}`]" role="status">
-      <i :class="['bi', verificationNotice.icon]" aria-hidden="true"></i>
-      <span>{{ verificationNotice.text }}</span>
-    </p>
+    <AuthNotice v-if="verificationNotice" class="mt-5" :tone="verificationNotice.tone" :icon="verificationNotice.icon">{{ verificationNotice.text }}</AuthNotice>
 
     <div v-if="auth.status === 'unknown' || auth.status === 'loading'" class="wm-card mt-5 flex items-center gap-3 wm-meta" role="status">
       <span class="wm-spinner text-primary" aria-hidden="true"></span>Checking your account…
@@ -378,6 +375,7 @@
 import { ref, reactive, computed, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ProfilePhotoEditor from '@/components/ProfilePhotoEditor.vue';
+import AuthNotice from '@/components/auth/AuthNotice.vue';
 import FormField from '@/components/FormField.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import ProviderApplicationPanel from '@/components/ProviderApplicationPanel.vue';
