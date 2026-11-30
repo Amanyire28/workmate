@@ -65,10 +65,11 @@
           <!-- Action panel: after identity on mobile, sticky right column on desktop -->
           <aside
             class="wm-feed-post px-4 py-4 lg:p-6 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start lg:sticky lg:top-[calc(var(--wm-header-h)+24px)]"
+            :class="!isOwn && !hireOpen ? 'max-lg:!py-1' : ''"
             aria-label="Hire this provider"
           >
             <!-- Phones: the starting price and availability are folded until the visitor asks (always shown on large screens); the buttons below stay in view -->
-            <button type="button" class="flex min-h-11 w-full items-center justify-between gap-3 text-left text-[15px] font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+            <button type="button" class="flex min-h-10 w-full items-center justify-between gap-3 text-left text-[14.5px] font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
               :aria-expanded="hireOpen ? 'true' : 'false'" aria-controls="hire-details" @click="hireOpen = !hireOpen">
               <span>{{ provider.priceFrom ? 'Starting price & availability' : 'Availability' }}</span>
               <i :class="['bi text-[15px] text-muted', hireOpen ? 'bi-chevron-up' : 'bi-chevron-down']" aria-hidden="true"></i>

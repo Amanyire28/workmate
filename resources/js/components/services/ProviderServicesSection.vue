@@ -1,10 +1,10 @@
 <template>
   <!-- Services & Prices: what they do and what they usually charge. Customers only see it when there's something listed. -->
-  <section v-if="isOwn || listings.length" id="services" class="wm-feed-post px-4 py-4 lg:p-6 scroll-mt-[calc(var(--wm-header-h)+16px)]" aria-labelledby="services-heading">
+  <section v-if="isOwn || listings.length" id="services" class="wm-feed-post px-4 py-4 lg:p-6 scroll-mt-[calc(var(--wm-header-h)+16px)]" :class="expanded ? '' : '!py-1 lg:!py-2'" aria-labelledby="services-heading">
     <!-- Folded by default, with a one-line summary, so the featured projects below are what the eye meets first -->
     <div class="flex items-center justify-between gap-3">
-      <h2 id="services-heading" class="min-w-0 flex-1 text-[19px] lg:text-xl font-semibold text-ink">
-        <button type="button" class="flex min-h-11 w-full items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" :aria-expanded="expanded ? 'true' : 'false'" aria-controls="services-body" @click="open = !open">
+      <h2 id="services-heading" class="min-w-0 flex-1 font-semibold text-ink" :class="expanded ? 'text-[19px] lg:text-xl' : 'text-[15.5px] lg:text-[17px]'">
+        <button type="button" class="flex w-full items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" :class="expanded ? 'min-h-11' : 'min-h-10'" :aria-expanded="expanded ? 'true' : 'false'" aria-controls="services-body" @click="open = !open">
           <span class="shrink-0">Services &amp; Prices</span>
           <span v-if="!expanded && listings.length" class="min-w-0 truncate text-[14px] font-normal text-muted">{{ summary }}</span>
           <i :class="['bi ml-auto shrink-0 text-[15px] text-muted', expanded ? 'bi-chevron-up' : 'bi-chevron-down']" aria-hidden="true"></i>
